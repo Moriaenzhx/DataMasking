@@ -6,7 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     internal static class BatchChecks
     {

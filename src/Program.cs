@@ -4,12 +4,12 @@ using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
 
-[assembly: AssemblyTitle("屏隐")]
+[assembly: AssemblyTitle("dataMasking")]
 [assembly: AssemblyDescription("大屏截图本地脱敏工具")]
-[assembly: AssemblyProduct("屏隐")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyProduct("dataMasking")]
+[assembly: AssemblyVersion("1.2.1.0")]
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     internal static class Program
     {
@@ -28,7 +28,7 @@ namespace ScreenPrivacy
             }
             catch (Exception e)
             {
-                MessageBox.Show("启动失败。" + Environment.NewLine + e.GetBaseException().Message, "屏隐",
+                MessageBox.Show("启动失败。" + Environment.NewLine + e.GetBaseException().Message, "dataMasking",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

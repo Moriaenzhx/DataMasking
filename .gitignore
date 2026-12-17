@@ -1,7 +1,7 @@
 # Windows build output
 /*.exe
 /*.exe.*.previous
-/.screenprivacy-*.exe
+/.dataMasking-*/
 
 # Keep working screenshots out of the repository.
 *.png

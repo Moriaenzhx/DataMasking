@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Windows;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     // CTC gives a character position, not a rectangle. Snap cuts between characters to
     // gaps in the actual image so an adjoining unit or identifier prefix keeps its pixels.

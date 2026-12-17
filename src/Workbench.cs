@@ -15,7 +15,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     internal sealed class Workbench
     {
@@ -275,7 +275,7 @@ namespace ScreenPrivacy
             Control<TextBlock>("BatchPosition").Text = "第 " + index + " / " + count + " 张";
             Button("BatchFinish").Content = next ? "完成并下一张" : "完成复核";
             AdvanceReview = next;
-            Window.Title = "屏隐 · 批量复核";
+            Window.Title = "dataMasking · 批量复核";
             Control<TextBlock>("ShortcutHint").Text = "修改会随本张图片保存到批量列表";
             ScanProblem = item.Stage == BatchStage.OcrError ? item.Error : null;
             emptyMessage = ScanProblem ?? "暂无识别区域，可补录数字或手动框选。";

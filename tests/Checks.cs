@@ -11,7 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     internal static class Checks
     {
@@ -20,7 +20,7 @@ namespace ScreenPrivacy
         {
             int exit = 1;
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-            string work = Path.Combine(Path.GetTempPath(), "ScreenPrivacy-check-" + Guid.NewGuid().ToString("N"));
+            string work = Path.Combine(Path.GetTempPath(), "dataMasking-check-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(work);
             app.Dispatcher.BeginInvoke(new Action(async () =>
             {
@@ -48,7 +48,7 @@ namespace ScreenPrivacy
         }
         internal static void Snapshot(Window window, string name)
         {
-            string dir = Environment.GetEnvironmentVariable("SCREENPRIVACY_QA_DIR");
+            string dir = Environment.GetEnvironmentVariable("DATAMASKING_QA_DIR");
             if (String.IsNullOrEmpty(dir)) return;
             Directory.CreateDirectory(dir);
             window.UpdateLayout();

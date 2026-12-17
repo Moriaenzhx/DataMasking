@@ -5,7 +5,7 @@ $root = $PSScriptRoot
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $metadata = Join-Path $env:WINDIR 'System32\WinMetadata'
 $compiler = Join-Path $framework 'csc.exe'
-$appName = -join ([char[]](0x5C4F, 0x9690))
+$appName = 'dataMasking'
 $output = Join-Path $root ($appName + '.exe')
 $references = @(
     'System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Xaml.dll', 'System.Windows.Forms.dll',
@@ -26,10 +26,10 @@ $options = @('/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/utf8o
     ('/resource:' + (Join-Path $root 'src\Workbench.xaml') + ',Workbench.xaml'),
     ('/resource:' + (Join-Path $root 'src\Batch.xaml') + ',Batch.xaml'))
 if ($Verify) {
-    $probe = Join-Path ([IO.Path]::GetTempPath()) ('ScreenPrivacy-check-' + [Guid]::NewGuid().ToString('N') + '.exe')
+    $probe = Join-Path ([IO.Path]::GetTempPath()) ('dataMasking-check-' + [Guid]::NewGuid().ToString('N') + '.exe')
     try {
         $checks = @(Get-ChildItem -LiteralPath (Join-Path $root 'tests') -Filter '*.cs' | ForEach-Object { $_.FullName })
-        & $compiler @options @references '/target:exe' '/main:ScreenPrivacy.Checks' ('/out:' + $probe) @sources @checks
+        & $compiler @options @references '/target:exe' '/main:dataMasking.Checks' ('/out:' + $probe) @sources @checks
         if ($LASTEXITCODE -ne 0) { throw 'Verification build failed.' }
         & $probe
         if ($LASTEXITCODE -ne 0) { throw 'Verification failed.' }
@@ -37,7 +37,10 @@ if ($Verify) {
     finally { if (Test-Path -LiteralPath $probe) { Remove-Item -LiteralPath $probe } }
 }
 
-$staged = Join-Path $root ('.screenprivacy-' + [Guid]::NewGuid().ToString('N') + '.exe')
+# The compiler records the output filename in the executable's version information.
+$stageDir = Join-Path $root ('.dataMasking-' + [Guid]::NewGuid().ToString('N'))
+[void][IO.Directory]::CreateDirectory($stageDir)
+$staged = Join-Path $stageDir ($appName + '.exe')
 try {
     & $compiler @options @references ('/out:' + $staged) @sources
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
@@ -53,7 +56,8 @@ try {
             try {
                 [IO.File]::Move($output, $previous)
             } catch {
-                $versioned = Join-Path $root ($appName + '-1.2.exe')
+                $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($staged).FileVersion
+                $versioned = Join-Path $root ($appName + '-' + $version + '.exe')
                 if ([IO.File]::Exists($versioned)) { [IO.File]::Replace($staged, $versioned, [System.Management.Automation.Language.NullString]::Value) }
                 else { [IO.File]::Move($staged, $versioned) }
                 Write-Output $versioned
@@ -70,4 +74,7 @@ try {
     else { [IO.File]::Move($staged, $output) }
     Write-Output $output
 }
-finally { if ([IO.File]::Exists($staged)) { [IO.File]::Delete($staged) } }
+finally {
+    if ([IO.File]::Exists($staged)) { [IO.File]::Delete($staged) }
+    [IO.Directory]::Delete($stageDir)
+}

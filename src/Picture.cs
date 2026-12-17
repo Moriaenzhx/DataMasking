@@ -14,7 +14,7 @@ using FontFamily = System.Drawing.FontFamily;
 using Matrix = System.Drawing.Drawing2D.Matrix;
 using Rectangle = System.Drawing.Rectangle;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     internal sealed class Picture
     {

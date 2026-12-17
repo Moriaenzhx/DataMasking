@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     internal sealed class ReviewSettings
     {

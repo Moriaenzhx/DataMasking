@@ -13,7 +13,7 @@ using System.Windows.Interop;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     internal sealed class BatchReport
     {

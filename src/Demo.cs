@@ -6,7 +6,7 @@ using System.Drawing.Text;
 using System.IO;
 using System.Windows.Media.Imaging;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     internal static class Demo
     {

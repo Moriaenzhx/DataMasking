@@ -13,7 +13,7 @@ using Windows.Foundation;
 using Windows.Storage.Streams;
 using Rect = System.Windows.Rect;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     internal static class Reader
     {

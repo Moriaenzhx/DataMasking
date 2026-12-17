@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="屏隐 · 批量处理" Width="1036" Height="680" MinWidth="815" MinHeight="495"
+        Title="dataMasking · 批量处理" Width="1036" Height="680" MinWidth="815" MinHeight="495"
         WindowStartupLocation="CenterOwner" Background="#F1F5F4" Foreground="#183438"
         FontFamily="Microsoft YaHei UI" FontSize="13" UseLayoutRounding="True" AllowDrop="True"
         TextOptions.TextFormattingMode="Display">

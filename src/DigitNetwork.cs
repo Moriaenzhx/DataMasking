@@ -7,7 +7,7 @@ using System.Windows;
 using Windows.AI.MachineLearning;
 using Windows.Storage.Streams;
 
-namespace ScreenPrivacy
+namespace dataMasking
 {
     // Both PP-OCR networks run on the Windows ML CPU device. Only model bytes enter this stream.
     internal sealed class DigitNetwork : IDisposable
