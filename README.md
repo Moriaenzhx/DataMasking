@@ -2,7 +2,7 @@
 
 DataMasking 是一款在 **Windows 本机**运行的截图脱敏工具。给 AI 看大屏布局、向同事演示看板或编写产品文档时，可以先把真实读数换成虚构数值，再分享原尺寸 PNG。默认只识别数字，也支持替换文字和框选遮盖。导入、识别、复核和导出均在本机完成。
 
-**[下载 dataMasking 1.2.1 · Windows x64](https://github.com/Moriaenzhx/dataMasking/releases/download/v1.2.1/dataMasking-1.2.1-windows-x64.exe)** · [查看所有版本](https://github.com/Moriaenzhx/dataMasking/releases)
+**[下载 DataMasking 1.2.1 · Windows x64](https://github.com/Moriaenzhx/dataMasking/releases/download/v1.2.1/dataMasking-1.2.1-windows-x64.exe)** · [查看所有版本](https://github.com/Moriaenzhx/dataMasking/releases)
 
 ## 看看实际效果
 
