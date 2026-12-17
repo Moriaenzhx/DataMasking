@@ -1,6 +1,6 @@
-# dataMasking · 大屏截图脱敏
+# DataMasking · 大屏截图脱敏
 
-dataMasking 是一款在 **Windows 本机**运行的截图脱敏工具。给 AI 看大屏布局、向同事演示看板或编写产品文档时，可以先把真实读数换成虚构数值，再分享原尺寸 PNG。默认只识别数字，也支持替换文字和框选遮盖。导入、识别、复核和导出均在本机完成。
+DataMasking 是一款在 **Windows 本机**运行的截图脱敏工具。给 AI 看大屏布局、向同事演示看板或编写产品文档时，可以先把真实读数换成虚构数值，再分享原尺寸 PNG。默认只识别数字，也支持替换文字和框选遮盖。导入、识别、复核和导出均在本机完成。
 
 **[下载 dataMasking 1.2.1 · Windows x64](https://github.com/Moriaenzhx/dataMasking/releases/download/v1.2.1/dataMasking-1.2.1-windows-x64.exe)** · [查看所有版本](https://github.com/Moriaenzhx/dataMasking/releases)
 
@@ -19,7 +19,7 @@ dataMasking 是一款在 **Windows 本机**运行的截图脱敏工具。给 AI 
 <details>
 <summary>演示图如何制作</summary>
 
-温室插画由图像生成工具根据文字提示生成。随后排入虚构读数、单位和趋势线，形成左侧样图。右侧来自 dataMasking 的本地 OCR、随机改数和 PNG 导出流程。两侧画面均以原始像素拼入对照图。
+温室插画由图像生成工具根据文字提示生成。随后排入虚构读数、单位和趋势线，形成左侧样图。右侧来自 DataMasking 的本地 OCR、随机改数和 PNG 导出流程。两侧画面均以原始像素拼入对照图。
 
 生成温室插画使用的提示词为「一座虚构智能温室的等距剖面模型。深青黑色背景，薄荷绿色的金属骨架、透明玻璃屋顶和整齐的种植床，少量暖色灯光。横版技术插画，主体完整居中，四周留白。无文字、数字、人物或标志。」
 
@@ -27,7 +27,7 @@ dataMasking 是一款在 **Windows 本机**运行的截图脱敏工具。给 AI 
 
 ## 快速开始
 
-在 64 位 Windows 上双击下载的 **dataMasking-1.2.1-windows-x64.exe** 即可运行。数字识别模型已嵌入程序。可先点 **使用示例截图**，也可导入上面的温室样图。
+在 64 位 Windows 上双击下载的 **DataMasking-1.2.1-windows-x64.exe** 即可运行。数字识别模型已嵌入程序。可先点 **使用示例截图**，也可导入上面的温室样图。
 
 ## 处理一张截图
 
@@ -65,7 +65,7 @@ dataMasking 是一款在 **Windows 本机**运行的截图脱敏工具。给 AI 
 
 ## 从源码构建
 
-在本项目目录下运行 Windows PowerShell。构建使用系统 .NET Framework 编译器、WPF 和 Windows Runtime 元数据，生成 **dataMasking.exe**。
+在本项目目录下运行 Windows PowerShell。构建使用系统 .NET Framework 编译器、WPF 和 Windows Runtime 元数据，生成 **DataMasking.exe**。
 
 ```powershell
 .\build.ps1
