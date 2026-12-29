@@ -10,3 +10,5 @@
 *.bmp
 !docs/images/greenhouse-comparison.png
 !docs/images/greenhouse-sample.png
+!docs/images/documents.png
+!docs/images/excel.png

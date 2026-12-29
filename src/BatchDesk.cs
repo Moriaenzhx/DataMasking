@@ -9,9 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Interop;
 using Microsoft.Win32;
-using Forms = System.Windows.Forms;
 
 namespace dataMasking
 {
@@ -216,6 +214,10 @@ namespace dataMasking
         }
         internal void CommitEditor(BatchItem item, Workbench editor)
         {
+            SaveReview(item, editor);
+        }
+        internal static void SaveReview(BatchItem item, Workbench editor)
+        {
             item.Settings = editor.CurrentSettings(); item.Fields = editor.Fields.ToList(); item.ManualCount = editor.ManualCount;
             if (editor.ReviewChanged) { item.Revision++; item.Reviewed = false; item.ExportError = null; }
             if (editor.FinishedReview) item.Reviewed = true;
@@ -258,19 +260,11 @@ namespace dataMasking
             finally { reviewing = false; if (!closed) Refresh(); }
         }
 
-        private sealed class DialogOwner : Forms.IWin32Window
-        {
-            public IntPtr Handle { get; private set; }
-            internal DialogOwner(Window w) { Handle = new WindowInteropHelper(w).Handle; }
-        }
         private async Task ChooseDirectoryAsync()
         {
             if (closed || Exporting || scanning || reviewing) return;
-            using (var dialog = new Forms.FolderBrowserDialog { Description = "选择脱敏 PNG 的输出文件夹", ShowNewFolderButton = true })
-            {
-                if (dialog.ShowDialog(new DialogOwner(Window)) == Forms.DialogResult.OK)
-                    await ExportAsync(dialog.SelectedPath);
-            }
+            string folder = FolderPicker.Choose(Window, "选择脱敏 PNG 的输出文件夹");
+            if (folder != null) await ExportAsync(folder);
         }
         internal async Task<BatchReport> ExportAsync(string directory)
         {

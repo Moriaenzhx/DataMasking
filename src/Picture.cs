@@ -55,6 +55,11 @@ namespace dataMasking
                     pixels[j] = (byte)((pixels[j] * a + 255 * (255 - a) + 127) / 255);
                 pixels[i + 3] = 255;
             }
+            return FromPixels(w, h, pixels, name);
+        }
+
+        internal static Picture FromPixels(int w, int h, byte[] pixels, string name)
+        {
             return new Picture { Width = w, Height = h, Pixels = pixels, Name = name, Image = MakeBitmap(w, h, pixels) };
         }
 

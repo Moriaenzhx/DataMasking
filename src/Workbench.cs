@@ -31,6 +31,8 @@ namespace dataMasking
         private bool scanning, loading, saving, bulk, fit = true, closed;
         private bool enteringNumber;
         private BatchDesk batch;
+        internal DocumentDesk Documents { get; private set; }
+        private bool pageReview;
         private HashSet<string> batchInputs;
         private bool batchReview, restoring;
         private int initialReviewRevision;
@@ -87,6 +89,7 @@ namespace dataMasking
             Button("PasteTop").Click += async (s, e) => await PasteAsync();
             Button("DemoButton").Click += async (s, e) => await ImportAsync(Demo.Create);
             Button("BatchOpen").Click += async (s, e) => await OpenBatchAsync(null);
+            Button("Documents").Click += async (s, e) => await OpenDocumentsAsync(null);
             Button("BatchBack").Click += (s, e) => Window.Close();
             Button("BatchFinish").Click += (s, e) => { FinishedReview = true; Window.Close(); };
             Button("Rescan").Click += async (s, e) => await ScanAsync();
@@ -140,8 +143,8 @@ namespace dataMasking
             };
             window.Closing += (s, e) =>
             {
-                if (saving || batch != null && batch.Exporting)
-                { e.Cancel = true; Status("正在写入脱敏副本，完成后即可关闭。"); }
+                if (saving || batch != null && batch.Exporting || Documents != null && Documents.Busy)
+                { e.Cancel = true; Status("正在处理文件，完成后即可关闭。"); }
             };
             RefreshControls();
         }
@@ -149,18 +152,45 @@ namespace dataMasking
         private async void OpenFile(object sender, RoutedEventArgs e)
         {
             if (saving) return;
-            var dialog = new OpenFileDialog { Title = "选择大屏截图", Filter = "截图 (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp",
+            const string images = "*.png;*.jpg;*.jpeg;*.bmp";
+            var dialog = new OpenFileDialog { Title = "选择截图或文档", Filter = "截图与文档|" + images + ";" + DocumentItem.Patterns +
+                "|截图|" + images + "|" + DocumentItem.Filter,
                 CheckFileExists = true, Multiselect = true };
             if (dialog.ShowDialog(Window) != true) return;
             var files = dialog.FileNames;
             if (files.Length == 1) await ImportFileAsync(files[0]);
             else if (files.Length > 1) await OpenBatchAsync(files);
         }
-        internal Task ImportFileAsync(string path) { return ImportAsync(() => Picture.Open(path)); }
+        internal Task ImportFileAsync(string path)
+        {
+            return DocumentItem.Supports(path) ? OpenDocumentsAsync(new[] { path }) : ImportAsync(() => Picture.Open(path));
+        }
+        private async Task OpenDocumentsAsync(string[] paths)
+        {
+            if (batchReview || closed || saving) return;
+            if (Documents == null)
+            {
+                Documents = new DocumentDesk(Window);
+                Documents.Window.Closed += (s, e) => Documents = null;
+                Documents.Window.Show();
+            }
+            if (Documents.Window.WindowState == WindowState.Minimized) Documents.Window.WindowState = WindowState.Normal;
+            Documents.Window.Activate();
+            if (paths != null) await Documents.AddFilesAsync(paths);
+        }
 
         internal async Task<BatchDesk> OpenBatchAsync(string[] paths)
         {
             if (batchReview || closed || saving) return null;
+            if (paths != null && paths.Any(DocumentItem.Supports))
+            {
+                var docs = paths.Where(DocumentItem.Supports).ToArray();
+                paths = paths.Where(p => !DocumentItem.Supports(p)).ToArray();
+                Task images = paths.Length == 1 ? ImportFileAsync(paths[0]) :
+                    paths.Length == 0 ? (Task)Task.FromResult(0) : OpenBatchAsync(paths);
+                await Task.WhenAll(images, OpenDocumentsAsync(docs));
+                return batch;
+            }
             if (batch == null)
             {
                 batch = new BatchDesk(Window, CurrentSettings());
@@ -211,7 +241,7 @@ namespace dataMasking
             var files = data.GetData(DataFormats.FileDrop, true) as string[];
             if (files != null && files.Length == 1) await ImportFileAsync(files[0]);
             else if (files != null && files.Length > 1) await OpenBatchAsync(files);
-            else Status("剪贴板中没有可用的图片，请先截屏或复制图片。");
+            else Status("剪贴板中没有可用的截图或文件。");
         }
 
         internal async Task ImportAsync(Func<Picture> decode)
@@ -271,6 +301,7 @@ namespace dataMasking
             }
             finally { restoring = false; }
             Control<Button>("BatchOpen").Visibility = Visibility.Collapsed;
+            Button("Documents").Visibility = Visibility.Collapsed;
             Control<StackPanel>("BatchReviewTools").Visibility = Visibility.Visible;
             Control<TextBlock>("BatchPosition").Text = "第 " + index + " / " + count + " 张";
             Button("BatchFinish").Content = next ? "完成并下一张" : "完成复核";
@@ -283,6 +314,20 @@ namespace dataMasking
             if (Fields.Any(f => f.Enabled)) previewTab.IsChecked = true;
             Status(ScanProblem ?? "可切换「区域复核」调整本张图片。");
             initialReviewRevision = revision;
+        }
+
+        internal void LoadPageReview(Picture picture, BatchItem item, int index, int count)
+        {
+            pageReview = true;
+            LoadBatchReview(picture, item, index, count, index < count, new[] { item.InputPath });
+            Window.Title = "dataMasking · PDF 页面复核";
+            Control<TextBlock>("BatchPosition").Text = "第 " + index + " / " + count + " 页";
+            Button("BatchBack").Content = "返回文档";
+            Button("BatchBack").ToolTip = "保留调整，返回文档预览";
+            Button("BatchFinish").Content = index < count ? "确认并下一页" : "确认本页";
+            Button("ExportButton").Visibility = Visibility.Collapsed;
+            Control<TextBlock>("ShortcutHint").Text = "返回文档后统一导出 PDF";
+            Status(ScanProblem ?? "请检查本页。没有敏感数据时，可直接确认本页。");
         }
 
         private void CancelScan()
@@ -397,7 +442,8 @@ namespace dataMasking
 
         private void OpenSelectionMenu()
         {
-            var menu = new ContextMenu { PlacementTarget = Button("SelectMenu"), Placement = PlacementMode.Bottom };
+            var menu = new ContextMenu { PlacementTarget = Button("SelectMenu"), Placement = PlacementMode.Bottom,
+                Style = (Style)Window.FindResource("ActionMenu") };
             Action<string, Func<Field, bool>> add = (label, predicate) =>
             {
                 var item = new MenuItem { Header = label };
@@ -429,7 +475,8 @@ namespace dataMasking
             var field = button.DataContext as Field;
             if (field == null) return;
             list.SelectedItem = field;
-            var menu = new ContextMenu { PlacementTarget = button, Placement = PlacementMode.Bottom };
+            var menu = new ContextMenu { PlacementTarget = button, Placement = PlacementMode.Bottom,
+                Style = (Style)Window.FindResource("ActionMenu") };
             if (field.Kind == FieldKind.Manual)
             {
                 var remove = new MenuItem { Header = "移除这个遮盖框" };
@@ -545,7 +592,7 @@ namespace dataMasking
 
         private async Task ChooseExportAsync()
         {
-            if (Document == null || loading || saving || scanning || !Fields.Any(f => f.Enabled)) return;
+            if (pageReview || Document == null || loading || saving || scanning || !Fields.Any(f => f.Enabled)) return;
             var dialog = new SaveFileDialog { Title = "保存脱敏副本", Filter = "PNG 图片 (*.png)|*.png",
                 FileName = "脱敏截图.png", AddExtension = true, DefaultExt = ".png", OverwritePrompt = true };
             if (dialog.ShowDialog(Window) == true) await ExportToAsync(dialog.FileName);

@@ -18,6 +18,7 @@ namespace dataMasking
         [STAThread]
         private static int Main()
         {
+            Program.RegisterLibraries();
             int exit = 1;
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             string work = Path.Combine(Path.GetTempPath(), "dataMasking-check-" + Guid.NewGuid().ToString("N"));
@@ -231,6 +232,8 @@ namespace dataMasking
             Console.WriteLine("PASS  3840 x 2160 tiled OCR, seam deduplication and full-resolution coordinates");
             await CheckMixedText();
             await BatchChecks.Run(ui, work, sample);
+            await DocumentChecks.Run(ui, work, sample);
+            await ExcelChecks.Run(ui, work);
             window.Close();
         }
 

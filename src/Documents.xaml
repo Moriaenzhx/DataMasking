@@ -1,0 +1,280 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="dataMasking · 文档脱敏" Width="1180" Height="795" MinWidth="890" MinHeight="620"
+        WindowStartupLocation="CenterOwner" Background="#F1F5F4" Foreground="#183438"
+        FontFamily="Microsoft YaHei UI" FontSize="13" UseLayoutRounding="True" AllowDrop="True"
+        TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="13"/>
+      <Setter Property="BorderBrush" Value="#D6E1DE"/><Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="15"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#526D70"/><Setter Property="FontSize" Value="12"/>
+      <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Source" TargetType="TextBox">
+      <Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="16,12"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#183438"/><Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="TextBlock.LineHeight" Value="25"/><Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="IsUndoEnabled" Value="False"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+      <Setter Property="IsInactiveSelectionHighlightEnabled" Value="True"/>
+    </Style>
+  </Window.Resources>
+  <Grid Background="#F1F5F4">
+    <Grid.RowDefinitions><RowDefinition Height="65"/><RowDefinition/><RowDefinition Height="62"/></Grid.RowDefinitions>
+    <Border Background="White" BorderBrush="#D6E1DE" BorderThickness="0,0,0,1" Padding="20,0">
+      <DockPanel>
+        <Button x:Name="Add" DockPanel.Dock="Right" VerticalAlignment="Center" Padding="16,7" ToolTip="可多选文件或直接拖入  Ctrl+O">
+          <StackPanel Orientation="Horizontal">
+            <Path Data="M1,7 H13 M7,1 V13" Stroke="#08796B" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"/>
+            <TextBlock Text="添加文档" Margin="9,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Background="#104C47" Width="34" Height="34" CornerRadius="8">
+            <Viewbox Margin="8"><Canvas Width="20" Height="22">
+              <Path Data="M2,1 L13,1 18,6 18,21 2,21 Z M13,1 V6 H18 M6,10 H14 M6,14 H14 M6,18 H10" Stroke="#B6ECD6" StrokeThickness="1.8" StrokeLineJoin="Round"/>
+            </Canvas></Viewbox>
+          </Border>
+          <TextBlock Text="文档脱敏" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="11,0,0,0"/>
+          <Path Data="M8,1 L15,4 15,10 Q14,15 8,18 Q2,15 1,10 L1,4 Z M5,9 L7.5,11.5 11.5,7" Stroke="#157E69"
+                StrokeThickness="1.45" StrokeLineJoin="Round" Margin="22,0,7,0" VerticalAlignment="Center"/>
+          <TextBlock Text="仅本机处理  ·  保留原文件" Foreground="#526D70" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Row="1" Margin="16,14" x:Name="Workspace">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="276"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition MinHeight="128"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border Style="{StaticResource Card}" Padding="8,8">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="8,0,0,4">
+              <Button x:Name="Remove" Style="{DynamicResource Quiet}" Content="移除" DockPanel.Dock="Right"/>
+              <TextBlock x:Name="FileCount" Text="文件列表" Style="{StaticResource Label}"/>
+            </DockPanel>
+            <ListBox x:Name="Files" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     HorizontalContentAlignment="Stretch">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="Margin" Value="0,1"/><Setter Property="Padding" Value="9,7"/>
+                  <Setter Property="Template"><Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                      <Border x:Name="Cell" Padding="{TemplateBinding Padding}" Background="Transparent" CornerRadius="9">
+                        <ContentPresenter/>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cell" Property="Background" Value="#F0F5F4"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Cell" Property="Background" Value="#E8F5F1"/></Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Setter.Value></Setter>
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate><DataTemplate>
+                <DockPanel ToolTip="{Binding Location}">
+                  <Border Width="36" Height="34" Margin="0,0,11,0" CornerRadius="8">
+                    <Border.Style><Style TargetType="Border">
+                      <Setter Property="Background" Value="#E2F4EF"/><Setter Property="TextElement.Foreground" Value="#087265"/>
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Badge}" Value="DOC"><Setter Property="Background" Value="#E2EDFE"/><Setter Property="TextElement.Foreground" Value="#345FAD"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Badge}" Value="XLS"><Setter Property="Background" Value="#DCF3E4"/><Setter Property="TextElement.Foreground" Value="#177244"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Badge}" Value="PDF"><Setter Property="Background" Value="#FDECE8"/><Setter Property="TextElement.Foreground" Value="#B44D40"/></DataTrigger>
+                      </Style.Triggers>
+                    </Style></Border.Style>
+                    <TextBlock Text="{Binding Badge}" FontFamily="Segoe UI" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                  </Border>
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="#1C3638" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="#526D70" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate></ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="18,15">
+          <ScrollViewer x:Name="RulesScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="Settings">
+            <DockPanel>
+              <Button x:Name="Reroll" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" FontSize="12">
+                <StackPanel Orientation="Horizontal">
+                  <Path Style="{DynamicResource Icon}" Data="{DynamicResource RefreshIcon}" Height="13" Width="13"/>
+                  <TextBlock Text="重新随机" Margin="6,0,0,0"/>
+                </StackPanel>
+              </Button>
+              <TextBlock Text="当前文件规则" Style="{StaticResource Label}"/>
+            </DockPanel>
+            <ComboBox x:Name="Mode" SelectedIndex="0" Margin="0,10,0,0" MinHeight="39">
+              <ComboBoxItem Content="随机改数"/>
+              <ComboBoxItem Content="自定义替换"/>
+              <ComboBoxItem x:Name="Cover" Content="星号遮盖"/>
+            </ComboBox>
+            <TextBox x:Name="Sub" MaxLength="60" Text="已隐藏" Tag="输入替换文字" Margin="0,7,0,0" MinHeight="35" Visibility="Collapsed" ToolTip="替换为"/>
+            <StackPanel x:Name="TextRules">
+              <CheckBox x:Name="Numbers" Style="{DynamicResource Switch}" IsChecked="True" Content="处理数字" Margin="0,13,0,0"/>
+              <Border Height="1" Background="#EBF0F0" Margin="0,12,0,13"/>
+              <DockPanel Margin="0,0,0,8">
+                <TextBlock Text="每行一个" DockPanel.Dock="Right" Foreground="#6A8083" FontSize="12"/>
+                <TextBlock Text="额外关键词"/>
+              </DockPanel>
+              <TextBox x:Name="Words" Tag="例如姓名、公司名称" AcceptsReturn="True" MaxLength="2048" Height="68" TextWrapping="Wrap"
+                       VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" ToolTip="按原文精确匹配，如姓名、公司名称"/>
+              <TextBlock x:Name="WordHint" Text="关键词用星号遮盖。留空只处理数字。" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+            </StackPanel>
+            <TextBlock x:Name="PdfHint" Text="规则应用到本文件全部页面。可进入逐页复核，单独调整区域和补录数字。"
+                       Style="{StaticResource Hint}" Margin="0,9,0,0" Visibility="Collapsed"/>
+            <Button x:Name="ApplyAll" Content="同步到 Word、Excel 和文本" Margin="0,12,0,0" Background="#EEF7F4" Foreground="#0B7164" BorderBrush="#DFEEEA"/>
+          </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+      <Border Grid.Column="2" Style="{StaticResource Card}">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="70"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel Margin="18,0">
+            <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="6" Padding="12,7" Background="#E4F5ED" Margin="10,0,0,0">
+              <TextBlock x:Name="Hits" Foreground="#076E61" FontWeight="SemiBold" Text="等待导入"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="Filename" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" Text="文档预览"/>
+              <TextBlock x:Name="Description" Foreground="#526D70" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </StackPanel>
+          </DockPanel>
+          <Border Grid.Row="1" BorderThickness="0,1" BorderBrush="#D6E1DE">
+            <Grid>
+              <TextBlock x:Name="Empty" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#526D70" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="375" Text="拖入或添加 Excel、PDF、Word 和文本文件"/>
+              <Grid x:Name="ExcelPanel" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="60"/><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
+                <DockPanel Margin="16,0,10,0">
+                  <Button DockPanel.Dock="Right" x:Name="MarkCell" Style="{DynamicResource Quiet}" VerticalAlignment="Center"
+                          Content="加入关键词" ToolTip="选择一行，将单元格原值加入额外关键词" IsEnabled="False"/>
+                  <CheckBox DockPanel.Dock="Right" x:Name="ChangesOnly" Content="只看改动" Style="{DynamicResource Switch}"
+                            VerticalAlignment="Center" Margin="10,0,10,0"/>
+                  <ComboBox x:Name="Worksheets" Width="192" VerticalAlignment="Center" ToolTip="切换工作表，所有工作表均使用当前文件规则">
+                    <ComboBox.ItemTemplate><DataTemplate>
+                      <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" MaxWidth="220" ToolTip="{Binding}"/>
+                    </DataTemplate></ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock x:Name="SheetStats" Margin="14,0,0,0" FontSize="12" Foreground="#526D70" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+                </DockPanel>
+                <Grid Grid.Row="1" Background="#F4F7F7">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                  <TextBlock Text="单元格" Margin="18,0" VerticalAlignment="Center" Foreground="#526D70"/>
+                  <TextBlock Text="原值" Grid.Column="1" Margin="12,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                  <Border Grid.Column="2" Background="#EAF6F1">
+                    <TextBlock Text="脱敏预览" Margin="10,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#076E61"/>
+                  </Border>
+                </Grid>
+                <ListBox x:Name="Cells" Grid.Row="2" BorderThickness="0" Background="White" Padding="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                         VirtualizingPanel.ScrollUnit="Pixel" HorizontalContentAlignment="Stretch">
+                  <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                      <Setter Property="Template"><Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                          <Border x:Name="Row" BorderThickness="0,0,0,1" BorderBrush="#EEF2F1" Background="Transparent" MinHeight="39">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                          </Border>
+                          <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#F5F9F8"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#E5F3F0"/></Trigger>
+                          </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                      </Setter.Value></Setter>
+                    </Style>
+                  </ListBox.ItemContainerStyle>
+                  <ListBox.ItemTemplate><DataTemplate>
+                    <Grid Margin="0,6,0,6">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Location}" Foreground="#526D70" Margin="18,0,0,0" VerticalAlignment="Center" FontSize="12"
+                                 TextTrimming="CharacterEllipsis" ToolTip="{Binding Location}"/>
+                      <TextBlock Grid.Column="1" Text="{Binding Before}" Margin="12,0" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#213C40"/>
+                      <Border Grid.Column="2" HorizontalAlignment="Left" Margin="10,0" Padding="6,3" CornerRadius="5" VerticalAlignment="Center">
+                        <Border.Style><Style TargetType="Border">
+                          <Setter Property="TextElement.Foreground" Value="#627879"/>
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding Changed}" Value="True">
+                              <Setter Property="Background" Value="#E1F5ED"/><Setter Property="TextElement.Foreground" Value="#096755"/>
+                              <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style></Border.Style>
+                        <TextBlock Text="{Binding After}" TextWrapping="Wrap"/>
+                      </Border>
+                    </Grid>
+                  </DataTemplate></ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Grid.Row="2" x:Name="NoCells" Style="{StaticResource Hint}" HorizontalAlignment="Center"/>
+              </Grid>
+              <Grid x:Name="TextPanel" Visibility="Collapsed">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <DockPanel>
+                  <Border Background="#F6F8F8" DockPanel.Dock="Top" Padding="17,0,10,0" Height="44">
+                    <DockPanel>
+                      <Button x:Name="Mark" Content="添加选中词" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" ToolTip="先在原文中选中文字，再加入关键词"/>
+                      <TextBlock Text="原文" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                  </Border>
+                  <TextBox x:Name="Before" Style="{StaticResource Source}"/>
+                </DockPanel>
+                <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#D6E1DE">
+                  <DockPanel>
+                    <Border Background="#EBF7F1" DockPanel.Dock="Top" Padding="17,0" Height="44">
+                      <TextBlock Text="脱敏预览" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="#076E61"/>
+                    </Border>
+                    <Grid x:Name="ResultLayer" ClipToBounds="True">
+                      <TextBox x:Name="After" Style="{StaticResource Source}"/>
+                    </Grid>
+                  </DockPanel>
+                </Border>
+              </Grid>
+              <Grid x:Name="PdfPanel" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="50"/><RowDefinition/><RowDefinition Height="54"/></Grid.RowDefinitions>
+                <DockPanel Margin="12,0">
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="Prev" Content="上一页" Style="{DynamicResource Quiet}"/>
+                    <Button x:Name="Next" Content="下一页" Style="{DynamicResource Quiet}"/>
+                  </StackPanel>
+                  <ComboBox x:Name="Page" Width="206" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                  <CheckBox x:Name="Original" Content="查看原页" Margin="15,0,0,0" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+                </DockPanel>
+                <Border Grid.Row="1" Background="{DynamicResource Paper}" Padding="6">
+                  <Image x:Name="Sheet" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+                <DockPanel Grid.Row="2" Margin="13,0">
+                  <Button x:Name="Review" DockPanel.Dock="Right" VerticalAlignment="Center" Content="逐页复核与框选"/>
+                  <TextBlock x:Name="PageHint" Style="{StaticResource Hint}" Margin="0,0,10,0"/>
+                </DockPanel>
+              </Grid>
+            </Grid>
+          </Border>
+          <TextBlock x:Name="Notice" Grid.Row="2" Style="{StaticResource Hint}" Margin="16,10" Text="支持多文件导入，逐份预览后可批量导出。"/>
+        </Grid>
+      </Border>
+    </Grid>
+    <Border Grid.Row="2" Padding="18,0" BorderBrush="#D6E1DE" BorderThickness="0,1,0,0" Background="White">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+          <Button x:Name="Stop" Content="停止" Visibility="Collapsed" Margin="0,0,8,0"/>
+          <Button x:Name="SaveAll" Content="批量导出" Margin="0,0,9,0" Padding="16,8"/>
+          <Button x:Name="Save" Style="{DynamicResource Primary}" Padding="19,8" ToolTip="导出当前文件 Ctrl+S">
+            <StackPanel Orientation="Horizontal">
+              <Path Style="{DynamicResource Icon}" Data="{DynamicResource ExportIcon}"/>
+              <TextBlock Text="导出当前副本" Margin="8,0,0,0"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <TextBlock x:Name="Status" VerticalAlignment="Center" Text="可直接拖入文档" Foreground="#526D70" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>
